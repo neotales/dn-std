@@ -94,8 +94,7 @@ jobs:
   keyring-live:
     name: keyring-live (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # macOS keychain setup remains unverified after hangs in runs 48949519428 and 48947613243.
-    continue-on-error: ${{ startsWith(matrix.os, 'macos-') }}
+    # macOS live-keyring legs are required; the service-attribute tag fix is in 4a41f53.
     timeout-minutes: 15
     defaults:
       run:
