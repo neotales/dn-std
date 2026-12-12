@@ -1,10 +1,8 @@
 name: Dependency review
 
 on:
-  # pull_request_target gives the pinned action base-repo context for the dependency-diff API;
-  # PR code is never checked out or run.
-  # The types filter was removed to match the documented sample after startup_failure on PR #1.
-  pull_request_target:
+  # Dependabot PRs may receive an API Forbidden advisory; human PRs remain covered.
+  pull_request:
 
 permissions:
   contents: read
