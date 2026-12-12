@@ -1,7 +1,33 @@
 # dn-std
 
-A collection of Neotales .NET libraries. Publication of these packages from this
-repository has not been verified; the local version is not a release.
+Eight .NET libraries for shared primitives, command execution, dotenv files, semantic versions, colours, and secrets.
+
+> **Status:** This source archive is a local development snapshot, not a published NuGet release. No package version is offered here for consumers to install from a registry.
+
+## Requirements and setup
+
+The projects target `net11.0`. Install the .NET SDK **11.0.100** (or a compatible later 11.0 SDK) from the [.NET download page](https://dotnet.microsoft.com/download/dotnet/11.0), then run from the repository root:
+
+```sh
+dotnet --version
+dotnet restore std.slnx --locked-mode
+dotnet build std.slnx -c Release --no-restore
+dotnet test --solution std.slnx -c Release --no-build
+```
+
+The test command expects the Release build to have completed first. `cmn/` contains linked shared source compiled into selected consumers; it is not a separate runtime assembly. The solution includes library and test projects.
+
+## Use from local source
+
+Until a release is published, reference a project from a consumer project file. Replace the path with the location of this checkout:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="/absolute/path/to/dn-std/Versioning/src/Neotales.Versioning.csproj" />
+</ItemGroup>
+```
+
+Use the project matching the desired library; inspect its project file for transitive project references. Do not treat the local `0.0.0-local.1` build version as a released package version.
 
 ## Libraries
 
@@ -14,24 +40,8 @@ repository has not been verified; the local version is not a release.
 - [Neotales.Secrets](Secrets/src/README.md)
 - [Neotales.Secrets.Keyring](Secrets.Keyring/src/README.md)
 
-Shared `cmn` source is compiled into its consumers, not a separate package.
-Third-party notices are included with the packages that require them. Exec has
-no package icon; packages with their own icon retain it.
+Package notes identify project references and platform requirements. Ansi references Colors.Primitives; Exec references Core. Core and Ansi include package-specific third-party notices; see their package guides.
 
-## Build
+## License
 
-Install .NET SDK 11.0.100, then from this directory run:
-
-```sh
-dotnet restore std.slnx --locked-mode
-dotnet build std.slnx -c Release --no-restore
-dotnet test std.slnx -c Release --no-build
-```
-
-Keyring tests may require platform services; see the package documentation.
-
-## Provenance and license
-
-Rehomed from the public `neotales/dn-lib` commit
-`2bd3108166c8725275011b49ffeb10cb6aac1d3f` (exported origin revision
-`79faf48ab85d23fcdbf64e29924ac0338841cb58`). Licensed under [MIT](LICENSE.md).
+The repository is licensed under [MIT](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).

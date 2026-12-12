@@ -1,64 +1,33 @@
 # Neotales.Colors.Primitives
 
-Colour values and colour space conversions, as immutable structs, with no
-terminal, console or rendering dependency.
+Immutable colour value types and explicit conversions between supported colour spaces.
 
-## What it does
-
-- **Channel types.** `Rgb`, `Rgba` and `Argb` hold 8 bit channels, `Color` holds
-  four 8 bit channels, and `Alpha` holds a single value in `[0, 1]` with
-  conversions to and from `double` and `byte`. `Hex` and `Hexa` parse and format
-  the `#RRGGBB` and `#RRGGBBAA` forms, including the three digit shorthand.
-- **Wide gamut types.** `DisplayP3`, `Rec2020` and `AdobeRgb` hold three
-  floating point components in `[0, 1]`.
-- **Perceptual types.** `Hsl` and `Hwb` (hue in degrees, the rest in `[0, 1]`),
-  and `Lab`, `Lch` and `Oklch`.
-- **Conversions.** `ColorSpaceConversions` holds the `ToX` extension methods
-  between those types, and `ColorExtensions.To256Color` maps an `Rgb` to the
-  nearest index in the xterm 256 colour palette.
-- `IRgb`, `IRgba` and `IArgb` are the shared interfaces, so a consumer can take
-  a colour of unknown concrete type and still read its channels.
-
-## What it does not do
-
-- It does not touch a terminal. There is no ANSI, no escape sequence and no
-  console capability detection here; that is
-  [Neotales.Ansi](../Ansi/README.md), which builds on this package.
-- It does not render, draw or blend. There is no alpha compositing and no
-  gradient.
-- It does not manage colour profiles, read an ICC file or apply a colour
-  management transform. The wide gamut conversions are fixed matrix maths, not
-  profile driven.
-- It does not cover every pair of spaces. Only the conversions listed in the
-  public surface exist; there is no `ToLab` from `DisplayP3`, for example.
-  Convert through `Rgb` when there is no direct method.
-
-## Usage
+## Use
 
 ```csharp
+using System;
 using Neotales.Colors;
 
 var rgb = new Rgb(255, 128, 64);
-var hex = new Hex(rgb.R, rgb.G, rgb.B);
+Console.WriteLine(new Hex(rgb.R, rgb.G, rgb.B));
 
-Hexa.TryParse("#0F66F3CC", out var hexa);
-var rgba = new Rgba(hexa.R, hexa.G, hexa.B, (byte)hexa.A);
+if (Hexa.TryParse("#0F66F3CC", out var parsed))
+{
+    var rgba = new Rgba(parsed.R, parsed.G, parsed.B, (byte)parsed.A);
+    Console.WriteLine(rgba.A);
+}
 
 var lab = rgb.ToLab();
-var backToRgb = lab.ToRgb();
-
-var p3 = rgb.ToDisplayP3();
-var index = rgb.To256Color();
+var roundTrip = lab.ToRgb();
+Console.WriteLine(roundTrip.R);
 ```
 
-`Hex` and `Hexa` have `Parse` and `TryParse`; `Parse` throws `FormatException`
-on text it does not accept, and `TryParse` returns false.
+`Hex`/`Hexa` parsing accepts the documented hexadecimal forms; `TryParse` reports invalid input as `false`, while `Parse` throws `FormatException`. Alpha and colour components do not share one validation policy: `Alpha` rejects out-of-range values, while wide-gamut component constructors clamp to their supported range. Do not assume that all inputs, including non-finite floating-point values, are validated identically; consult the specific type contract.
 
-## Compatibility
+## Scope and escape hatches
 
-This package is a library of values. It has no operating system specific code, no
-native dependency and no I/O, so it behaves the same on every platform.
+The library has no rendering, blending, terminal I/O, or ICC-profile management. It provides selected conversion methods, not every source/destination pair; convert through `Rgb` when no direct conversion exists. Conversions use the implementation's fixed formulas and floating-point arithmetic; no accuracy or performance benchmark is claimed. `IRgb`, `IRgba`, and `IArgb` are low-level channel-reading interfaces for APIs accepting multiple concrete types.
 
-Part of the `core` group, released with
-[Neotales.Core](../Core/README.md), [Neotales.Ansi](../Ansi/README.md) and
-[Neotales.Versioning](../Versioning/README.md) under the `core-v` tag.
+## Dependencies and license
+
+Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
