@@ -108,6 +108,9 @@ internal static partial class FFI
             /// <summary>The device the entry lives on.</summary>
             internal long Dev;
 
+            /// <summary>Reserved field in the System.Native file status record.</summary>
+            internal long Reserved;
+
             /// <summary>The inode number.</summary>
             internal long Ino;
 

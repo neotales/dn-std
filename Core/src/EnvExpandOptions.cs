@@ -65,7 +65,8 @@ namespace Neotales
 
         /// <summary>
         /// Gets or sets a value indicating whether to allow Unix-style
-        /// variable assignment (e.g., ${VAR:=value}).
+        /// variable assignment (e.g., ${VAR:=value}). When false, the selected
+        /// word is returned without changing a variable.
         /// </summary>
         /// <remarks>
         /// <example>
@@ -78,7 +79,8 @@ namespace Neotales
 
         /// <summary>
         /// Gets or sets a value indicating whether to use a custom error message
-        /// for Unix-style variable expansion errors.
+        /// for Unix-style variable expansion errors. When false, an error
+        /// operator uses a generic message instead of its expanded word.
         /// </summary>
         /// <remarks>
         /// <example>

@@ -63,11 +63,11 @@ namespace Neotales
         }
 
         [Fact]
-        public void Expand_ThrowsOnMissingBashVariable()
+        public void Expand_MissingBashVariableIsEmpty()
         {
             var input = "User: $USER";
-            var ex = Assert.Throws<EnvironmentException>(() => Env.Expand(input, OptionsWithVars(new Dictionary<string, string>())));
-            Assert.Contains("variable USER is not set", ex.Message, StringComparison.OrdinalIgnoreCase);
+            var result = Env.Expand(input, OptionsWithVars(new Dictionary<string, string>()));
+            Assert.Equal("User: ", result.ToString());
         }
 
         [Fact]
