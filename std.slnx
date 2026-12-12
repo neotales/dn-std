@@ -1,0 +1,18 @@
+<Solution>
+  <Project Path="Ansi/src/Neotales.Ansi.csproj" />
+  <Project Path="Ansi/test/Neotales.Ansi.Tests.csproj" />
+  <Project Path="Colors.Primitives/src/Neotales.Colors.Primitives.csproj" />
+  <Project Path="Colors.Primitives/test/Neotales.Colors.Primitives.Tests.csproj" />
+  <Project Path="Core/src/Neotales.Core.csproj" />
+  <Project Path="Core/test/Neotales.Core.Tests.csproj" />
+  <Project Path="DotEnv/src/Neotales.DotEnv.csproj" />
+  <Project Path="DotEnv/test/Neotales.DotEnv.Tests.csproj" />
+  <Project Path="Exec/src/Neotales.Exec.csproj" />
+  <Project Path="Exec/test/Neotales.Exec.Tests.csproj" />
+  <Project Path="Secrets.Keyring/src/Neotales.Secrets.Keyring.csproj" />
+  <Project Path="Secrets.Keyring/test/Neotales.Secrets.Keyring.Tests.csproj" />
+  <Project Path="Secrets/src/Neotales.Secrets.csproj" />
+  <Project Path="Secrets/test/Neotales.Secrets.Tests.csproj" />
+  <Project Path="Versioning/src/Neotales.Versioning.csproj" />
+  <Project Path="Versioning/test/Neotales.Versioning.Tests.csproj" />
+</Solution>
