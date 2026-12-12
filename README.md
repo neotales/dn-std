@@ -15,6 +15,10 @@ dotnet build std.slnx -c Release --no-restore
 dotnet test --solution std.slnx -c Release --no-build
 ```
 
+After changing any `PackageVersion` in `Directory.Packages.props`, run
+`dotnet restore std.slnx` to regenerate all affected lockfiles. Commit those
+changes with the version change and verify `dotnet restore std.slnx --locked-mode`.
+
 The test command expects the Release build to have completed first. `cmn/` contains linked shared source compiled into selected consumers; it is not a separate runtime assembly. The solution includes library and test projects.
 
 ## Use from local source

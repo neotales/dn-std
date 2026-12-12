@@ -25,6 +25,10 @@ dotnet build std.slnx -c Release --no-restore
 dotnet test --solution std.slnx -c Release --no-build
 ```
 
+After changing any `PackageVersion` in `Directory.Packages.props`, run
+`dotnet restore std.slnx` to regenerate all affected lockfiles. Commit those
+changes with the version change and verify `dotnet restore std.slnx --locked-mode`.
+
 The keyring integration requires a separately configured, isolated, disposable operating-system credential service/store. Never run keyring integration against a personal or production store; do not silently skip the required capability lane. No store is configured by these instructions, and it must not be run as part of ordinary documentation validation.
 
 Do not commit credentials, publish packages, tag, or push without authorization.
