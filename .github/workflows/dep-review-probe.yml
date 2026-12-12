@@ -1,0 +1,14 @@
+name: Dependency review startup probe
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm pull_request_target job startup
+        run: echo probe-ok
