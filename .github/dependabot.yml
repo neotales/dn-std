@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /Ansi/src
+      - /Ansi/test
+      - /Colors.Primitives/src
+      - /Colors.Primitives/test
+      - /Core/src
+      - /Core/test
+      - /DotEnv/src
+      - /DotEnv/test
+      - /Exec/src
+      - /Exec/test
+      - /Secrets.Keyring/src
+      - /Secrets.Keyring/test
+      - /Secrets/src
+      - /Secrets/test
+      - /Versioning/src
+      - /Versioning/test
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:38"
+      timezone: "Etc/UTC"
+    groups:
+      nuget:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore(deps)"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:38"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "chore(deps)"
