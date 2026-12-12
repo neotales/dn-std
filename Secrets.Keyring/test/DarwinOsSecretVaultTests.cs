@@ -10,9 +10,6 @@ namespace Neotales.Secrets.Tests
         [Fact]
         public void ListSecrets_Returns_Matching_Darwin_Keychain_Items()
         {
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                return;
-
             RequireGraphicalKeychainSession();
 
             var vault = new DarwinOsSecretVault();
@@ -40,9 +37,6 @@ namespace Neotales.Secrets.Tests
         [Fact]
         public void ListSecrets_Returns_Empty_List_For_Missing_Darwin_Service()
         {
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                return;
-
             RequireGraphicalKeychainSession();
 
             var vault = new DarwinOsSecretVault();
@@ -55,9 +49,9 @@ namespace Neotales.Secrets.Tests
 
         private static void RequireGraphicalKeychainSession()
         {
-            Assert.SkipWhen(
-                !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SSH_CONNECTION")),
-                "macOS keychain tests require a graphical login session, not SSH.");
+            Assert.SkipUnless(Environment.GetEnvironmentVariable("DN_STD_DARWIN_KEYRING_LIVE") == "1", "Set DN_STD_DARWIN_KEYRING_LIVE=1 only on an authorized isolated macOS test keychain.");
+            Assert.True(RuntimeInformation.IsOSPlatform(OSPlatform.OSX), "The Darwin backend requires macOS.");
+            Assert.True(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SSH_CONNECTION")), "The Darwin backend requires a graphical login session.");
         }
     }
 }

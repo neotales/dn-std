@@ -1,7 +1,5 @@
 using System.Runtime.InteropServices;
 
-using Neotales.Secrets.Linux;
-
 namespace Neotales.Secrets.Tests
 {
 
@@ -10,6 +8,7 @@ namespace Neotales.Secrets.Tests
         [Fact]
         public void IsOsSupported_ReturnsTrueOnSupportedPlatform()
         {
+            RequireAvailableKeyring();
             Assert.True(Keyring.IsOsSupported);
         }
 
@@ -132,39 +131,11 @@ namespace Neotales.Secrets.Tests
 
         private static void RequireAvailableKeyring()
         {
-            var isSupported = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ||
-                              RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ||
-                              RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-            Assert.SkipWhen(!isSupported, "The OS keyring is not supported on this platform.");
-            Assert.SkipWhen(
-                RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && !Environment.UserInteractive,
-                "Windows keyring tests require an interactive logon session.");
-            Assert.SkipWhen(
-                RuntimeInformation.IsOSPlatform(OSPlatform.OSX) &&
-                !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SSH_CONNECTION")),
-                "macOS keyring tests require a graphical login session, not SSH.");
-            Assert.SkipWhen(
-                RuntimeInformation.IsOSPlatform(OSPlatform.Linux) &&
-                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS")),
-                "Linux keyring tests require a DBus session with a Secret Service.");
-
-            // A session bus is not enough. A Secret Service can answer while its
-            // collection is locked, and then every write fails. Prove the store
-            // works before running a test that needs it, so a locked collection
-            // reads as "not available" instead of five failures.
-            const string probeService = "Neotales.Secrets.Keyring.Probe";
-            var probeAccount = Guid.NewGuid().ToString("N");
-            try
-            {
-                Keyring.SetSecret(probeService, probeAccount, "probe");
-            }
-            catch (OsSecretException exception)
-            {
-                Assert.Skip($"The session keyring cannot store a secret: {exception.Message}");
-                return;
-            }
-
-            Keyring.DeleteSecret(probeService, probeAccount);
+            Assert.SkipUnless(Environment.GetEnvironmentVariable("DN_STD_KEYRING_LIVE") == "1", "Set DN_STD_KEYRING_LIVE=1 only on an authorized isolated test store.");
+            Assert.True(RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX), "An OS keyring backend is required.");
+            Assert.True(Keyring.IsOsSupported, "The OS keyring backend is unavailable.");
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                Assert.False(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DBUS_SESSION_BUS_ADDRESS")), "An isolated Secret Service session is required.");
         }
     }
 }
