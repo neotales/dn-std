@@ -50,6 +50,6 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Message;
+        public nint Message;
     }
 }

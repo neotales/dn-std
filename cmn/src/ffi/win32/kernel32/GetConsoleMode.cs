@@ -4,10 +4,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
-/// <summary>
+/// <content>
 /// The kernel32 console mode bindings: reading and writing the mode of a console
 /// handle, which is how virtual terminal processing gets turned on.
-/// </summary>
+/// </content>
 [SuppressMessage("StyleCop.CSharp.OrderingRules", "SA1201:Elements should appear in the correct order")]
 [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1310:Field names should not contain underscore")]
 [SuppressMessage("ReSharper", "InconsistentNaming")]
@@ -87,7 +87,7 @@ internal static partial class Interop
         /// <see langword="true"/> when the handle is a console with a readable mode;
         /// <see langword="false"/> when it is redirected or otherwise not a console.
         /// </returns>
-        internal static bool IsGetConsoleModeCallSuccessful(IntPtr handle)
+        internal static bool IsGetConsoleModeCallSuccessful(nint handle)
         {
             return GetConsoleMode(handle, out _);
         }

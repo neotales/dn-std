@@ -243,7 +243,6 @@ namespace Neotales.IO.Extras
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static FileSystemInfo SymlinkDirectory(string path, string target)
                     => Directory.CreateSymbolicLink(path, target);
-
         }
     }
 }

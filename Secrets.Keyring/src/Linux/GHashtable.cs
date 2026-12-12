@@ -17,7 +17,7 @@ namespace Neotales.Secrets.Linux
     [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter")]
     internal sealed class GHashtable
     {
-        private readonly IntPtr handle;
+        private readonly nint handle;
 
         private bool disposed;
 
@@ -33,7 +33,7 @@ namespace Neotales.Secrets.Linux
         /// </remarks>
         public GHashtable()
         {
-            this.handle = g_hash_table_new(IntPtr.Zero, IntPtr.Zero);
+            this.handle = g_hash_table_new(nint.Zero, nint.Zero);
         }
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public GHashtable(IntPtr handle)
+        public GHashtable(nint handle)
         {
             this.handle = handle;
         }
@@ -62,7 +62,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Handle => this.handle;
+        public nint Handle => this.handle;
 
         /// <summary>
         /// Gets the number of elements in the hashtable.
@@ -78,7 +78,7 @@ namespace Neotales.Secrets.Linux
         {
             get
             {
-                if (this.handle == IntPtr.Zero)
+                if (this.handle == nint.Zero)
                     return 0;
 
                 return g_hash_table_size(this.handle);
@@ -97,7 +97,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public static implicit operator GHashtable(IntPtr handle)
+        public static implicit operator GHashtable(nint handle)
         {
             return new GHashtable(handle);
         }
@@ -114,7 +114,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public static implicit operator IntPtr(GHashtable hashtable)
+        public static implicit operator nint(GHashtable hashtable)
         {
             return hashtable.handle;
         }
@@ -131,12 +131,12 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public string? GetAsString(IntPtr key)
+        public string? GetAsString(nint key)
         {
-            if (this.handle == IntPtr.Zero)
+            if (this.handle == nint.Zero)
                 return null;
 
-            IntPtr resultPtr = g_hash_table_lookup(this.handle, key);
+            nint resultPtr = g_hash_table_lookup(this.handle, key);
             return Marshal.PtrToStringAnsi(resultPtr);
         }
 
@@ -152,10 +152,10 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Get(IntPtr key)
+        public nint Get(nint key)
         {
-            if (this.handle == IntPtr.Zero)
-                return IntPtr.Zero;
+            if (this.handle == nint.Zero)
+                return nint.Zero;
 
             return g_hash_table_lookup(this.handle, key);
         }
@@ -172,12 +172,12 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public void Set(IntPtr key, string value)
+        public void Set(nint key, string value)
         {
-            if (this.handle == IntPtr.Zero)
+            if (this.handle == nint.Zero)
                 return;
 
-            IntPtr valuePtr = Marshal.StringToHGlobalAnsi(value);
+            nint valuePtr = Marshal.StringToHGlobalAnsi(value);
 
             g_hash_table_replace(this.handle, key, valuePtr);
         }
@@ -197,7 +197,7 @@ namespace Neotales.Secrets.Linux
             if (this.disposed)
                 return;
 
-            if (this.handle != IntPtr.Zero)
+            if (this.handle != nint.Zero)
                 g_hash_table_destroy(this.handle);
 
             this.disposed = true;
@@ -209,7 +209,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="hashTable">The table to count.</param>
         /// <returns>The number of entries.</returns>
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern int g_hash_table_size(IntPtr hashTable);
+        internal static extern int g_hash_table_size(nint hashTable);
 
         /// <summary>
         /// Inserts a key and value, replacing whatever the key held.
@@ -218,7 +218,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="key">The key, which the table takes ownership of.</param>
         /// <param name="value">The value, which the table takes ownership of.</param>
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void g_hash_table_replace(IntPtr hashTable, IntPtr key, IntPtr value);
+        internal static extern void g_hash_table_replace(nint hashTable, nint key, nint value);
 
         /// <summary>
         /// Creates an empty hash table with a hash function and an equality
@@ -229,7 +229,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="equalFunc">The equality function.</param>
         /// <returns>A new table, or <see cref="IntPtr.Zero"/> on failure.</returns>
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr g_hash_table_new(IntPtr hashFunc, IntPtr equalFunc);
+        internal static extern nint g_hash_table_new(nint hashFunc, nint equalFunc);
 
         /// <summary>
         /// Frees a hash table. The keys and values are freed with it, because
@@ -237,7 +237,7 @@ namespace Neotales.Secrets.Linux
         /// </summary>
         /// <param name="hashTable">The table to free.</param>
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern void g_hash_table_destroy(IntPtr hashTable);
+        internal static extern void g_hash_table_destroy(nint hashTable);
 
         /// <summary>
         /// Looks a key up.
@@ -246,6 +246,6 @@ namespace Neotales.Secrets.Linux
         /// <param name="key">The key to look for.</param>
         /// <returns>The value, or <see cref="IntPtr.Zero"/> when the key is absent.</returns>
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr g_hash_table_lookup(IntPtr hashTable, IntPtr key);
+        internal static extern nint g_hash_table_lookup(nint hashTable, nint key);
     }
 }

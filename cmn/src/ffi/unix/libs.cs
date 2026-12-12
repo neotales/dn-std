@@ -4,10 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 
 [assembly: SuppressMessage("", "CS8981", Justification = "cause")]
 
-/// <summary>
-/// The portable unix interop declarations, in the global namespace so a linking
-/// project can drop them in without a name collision.
-/// </summary>
 internal static partial class FFI
 {
     /// <summary>

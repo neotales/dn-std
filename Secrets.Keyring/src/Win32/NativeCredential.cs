@@ -101,7 +101,7 @@ namespace Neotales.Secrets.Win32
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr CredentialBlob;
+        public nint CredentialBlob;
 
         /// <summary>
         /// The persistence level of the credential.
@@ -137,7 +137,7 @@ namespace Neotales.Secrets.Win32
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Attributes;
+        public nint Attributes;
 
         /// <summary>
         /// The target alias.

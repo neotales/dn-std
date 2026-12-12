@@ -8,16 +8,12 @@ using Microsoft.Win32.SafeHandles;
 
 #pragma warning disable IDE1006, SA1025, SA1310, CS8981, SA1300
 
-/// <summary>
-/// The portable unix interop declarations, in the global namespace so a linking
-/// project can drop them in without a name collision.
-/// </summary>
 internal static partial class FFI
 {
-    /// <summary>
+    /// <content>
     /// The System.Native shim calls this assembly uses, and the <c>stat</c> layout
     /// they return.
-    /// </summary>
+    /// </content>
     internal static partial class Sys
     {
         /// <summary>

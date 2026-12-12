@@ -293,7 +293,7 @@ namespace Neotales.Colors
             var r = uint.Parse(value.Slice(0, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             var g = uint.Parse(value.Slice(2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             var b = uint.Parse(value.Slice(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-            return r << 16 | g << 8 | b;
+            return (r << 16) | (g << 8) | b;
 #endif
         }
 

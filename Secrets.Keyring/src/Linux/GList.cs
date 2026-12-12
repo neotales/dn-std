@@ -17,7 +17,7 @@ namespace Neotales.Secrets.Linux
     [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:Element should begin with upper-case letter")]
     public sealed class GList
     {
-        private readonly IntPtr list;
+        private readonly nint list;
 
         private bool disposed;
 
@@ -32,7 +32,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        internal GList(IntPtr list)
+        internal GList(nint list)
         {
             this.list = list;
         }
@@ -51,7 +51,7 @@ namespace Neotales.Secrets.Linux
         {
             get
             {
-                if (this.list == IntPtr.Zero)
+                if (this.list == nint.Zero)
                     return 0;
 
                 return g_list_length(this.list);
@@ -70,7 +70,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr this[int index]
+        public nint this[int index]
         {
             get
             {
@@ -93,7 +93,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public static implicit operator GList(IntPtr list)
+        public static implicit operator GList(nint list)
         {
             return new GList(list);
         }
@@ -113,19 +113,19 @@ namespace Neotales.Secrets.Linux
             if (this.disposed)
                 return;
 
-            if (this.list != IntPtr.Zero)
+            if (this.list != nint.Zero)
                 g_list_free(this.list);
 
             this.disposed = true;
         }
 
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        private static extern IntPtr g_list_nth_data(IntPtr list, int n);
+        private static extern nint g_list_nth_data(nint list, int n);
 
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        private static extern void g_list_free(IntPtr list);
+        private static extern void g_list_free(nint list);
 
         [DllImport(Libraries.Glib, CallingConvention = CallingConvention.Cdecl)]
-        private static extern int g_list_length(IntPtr list);
+        private static extern int g_list_length(nint list);
     }
 }

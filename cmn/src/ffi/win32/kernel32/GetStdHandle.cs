@@ -3,16 +3,16 @@
 
 using System.Runtime.InteropServices;
 
-/// <summary>
+/// <content>
 /// The kernel32 standard handle binding, which is how a process finds the
 /// standard input, output and error handles.
-/// </summary>
+/// </content>
 internal static partial class Interop
 {
-    /// <summary>
+    /// <content>
     /// The standard handle binding, which lives in kernel32 rather than in the
     /// process's own start up data.
-    /// </summary>
+    /// </content>
     internal static partial class Kernel32
     {
         /// <summary>Retrieves a handle for one of the standard streams.</summary>
@@ -28,6 +28,6 @@ internal static partial class Interop
         /// </returns>
         [SuppressGCTransition]
         [LibraryImport(Libs.Kernel32)]
-        internal static partial IntPtr GetStdHandle(int nStdHandle);
+        internal static partial nint GetStdHandle(int nStdHandle);
     }
 }

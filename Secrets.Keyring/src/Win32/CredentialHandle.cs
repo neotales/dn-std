@@ -27,7 +27,7 @@ namespace Neotales.Secrets.Win32
         /// </code>
         /// </example>
         /// </remarks>
-        public CredentialHandle(IntPtr handle)
+        public CredentialHandle(nint handle)
         {
             this.SetHandle(handle);
         }
@@ -71,7 +71,7 @@ namespace Neotales.Secrets.Win32
             var credentials = new WinCredSecret[count];
             for (int i = 0; i < count; i++)
             {
-                IntPtr nextPointer = Marshal.ReadIntPtr(this.handle, i * IntPtr.Size);
+                nint nextPointer = Marshal.ReadIntPtr(this.handle, i * nint.Size);
                 var credential = AllocateCredentialFromHandle(nextPointer);
                 var index = credential.Service.IndexOf(":target=", StringComparison.InvariantCulture);
                 if (index > -1)
@@ -143,7 +143,7 @@ namespace Neotales.Secrets.Win32
             return true;
         }
 
-        private static WinCredSecret AllocateCredentialFromHandle(IntPtr handle)
+        private static WinCredSecret AllocateCredentialFromHandle(nint handle)
         {
             var native = Marshal.PtrToStructure<NativeCredential>(handle);
 

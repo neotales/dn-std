@@ -116,7 +116,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(CoreFoundationFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern void CFRelease(IntPtr cf);
+        public static extern void CFRelease(nint cf);
 
         /// <summary>
         /// Adds a generic password to the Keychain.
@@ -139,14 +139,14 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
         public static extern int SecKeychainAddGenericPassword(
-            IntPtr keychain,
+            nint keychain,
             uint serviceNameLength,
             string serviceName,
             uint accountNameLength,
             string accountName,
             uint passwordLength,
             byte[] passwordData,
-            out IntPtr itemRef);
+            out nint itemRef);
 
         /// <summary>
         /// Finds a generic password in the Keychain.
@@ -169,14 +169,14 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
         public static extern int SecKeychainFindGenericPassword(
-            IntPtr keychainOrArray,
+            nint keychainOrArray,
             uint serviceNameLength,
             string serviceName,
             uint accountNameLength,
             string? accountName,
             out uint passwordLength,
-            out IntPtr passwordData,
-            out IntPtr itemRef);
+            out nint passwordData,
+            out nint itemRef);
 
         /// <summary>
         /// Copies attributes and data from a Keychain item.
@@ -197,12 +197,12 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
         public static extern int SecKeychainItemCopyAttributesAndData(
-            IntPtr itemRef,
+            nint itemRef,
             ref SecKeychainAttributeInfo info,
-            IntPtr itemClass, // SecItemClass*
-            out IntPtr attrList, // SecKeychainAttributeList*
+            nint itemClass, // SecItemClass*
+            out nint attrList, // SecKeychainAttributeList*
             out uint dataLength,
-            IntPtr data);
+            nint data);
 
         /// <summary>
         /// Modifies attributes and data of a Keychain item.
@@ -220,7 +220,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int SecKeychainItemModifyAttributesAndData(IntPtr itemRef, IntPtr attrList, uint length, byte[] data);
+        public static extern int SecKeychainItemModifyAttributesAndData(nint itemRef, nint attrList, uint length, byte[] data);
 
         /// <summary>
         /// Deletes a Keychain item.
@@ -236,7 +236,7 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
         public static extern int SecKeychainItemDelete(
-            IntPtr itemRef);
+            nint itemRef);
 
         /// <summary>
         /// Frees the content of a Keychain item.
@@ -252,7 +252,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int SecKeychainItemFreeContent(IntPtr attrList, IntPtr data);
+        public static extern int SecKeychainItemFreeContent(nint attrList, nint data);
 
         /// <summary>
         /// Frees the attributes and data of a Keychain item.
@@ -268,7 +268,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int SecKeychainItemFreeAttributesAndData(IntPtr attrList, IntPtr data);
+        public static extern int SecKeychainItemFreeAttributesAndData(nint attrList, nint data);
 
         /// <summary>
         /// Creates a search for Keychain items based on attributes.
@@ -286,7 +286,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int SecKeychainSearchCreateFromAttributes(IntPtr keychainOrArray, int itemClass, IntPtr attrList, out IntPtr searchRef);
+        public static extern int SecKeychainSearchCreateFromAttributes(nint keychainOrArray, int itemClass, nint attrList, out nint searchRef);
 
         /// <summary>
         /// Copies the next item from a Keychain search.
@@ -302,7 +302,7 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         [DllImport(SecurityFrameworkLib, CharSet = CharSet.Ansi, CallingConvention = CallingConvention.Cdecl)]
-        public static extern int SecKeychainSearchCopyNext(IntPtr searchRef, out IntPtr itemRef);
+        public static extern int SecKeychainSearchCopyNext(nint searchRef, out nint itemRef);
 
         /// <summary>
         /// Converts a byte array to an array of structs.
@@ -324,7 +324,7 @@ namespace Neotales.Secrets.Darwin
             GCHandle handle = GCHandle.Alloc(destination, GCHandleType.Pinned);
             try
             {
-                IntPtr pointer = handle.AddrOfPinnedObject();
+                nint pointer = handle.AddrOfPinnedObject();
                 Marshal.Copy(source, 0, pointer, source.Length);
                 return destination;
             }
@@ -350,7 +350,7 @@ namespace Neotales.Secrets.Darwin
         /// </code>
         /// </example>
         /// </remarks>
-        public static byte[] ToByteArray(IntPtr ptr, long count)
+        public static byte[] ToByteArray(nint ptr, long count)
         {
             var destination = new byte[count];
             Marshal.Copy(ptr, destination, 0, destination.Length);
@@ -378,12 +378,12 @@ namespace Neotales.Secrets.Darwin
             /// <summary>
             /// A pointer to the attribute tags.
             /// </summary>
-            public IntPtr Tag; // uint type of SecKeychainAttrType
+            public nint Tag; // uint type of SecKeychainAttrType
 
             /// <summary>
             /// A pointer to the attribute formats.
             /// </summary>
-            public IntPtr Format; // uint type of CssmDbAttributeFormat
+            public nint Format; // uint type of CssmDbAttributeFormat
         }
 
         /// <summary>
@@ -407,7 +407,7 @@ namespace Neotales.Secrets.Darwin
             /// <summary>
             /// A pointer to the attributes array.
             /// </summary>
-            public IntPtr Attributes; // type of SecKeychainAttribute*
+            public nint Attributes; // type of SecKeychainAttribute*
         }
 
         /// <summary>
@@ -436,7 +436,7 @@ namespace Neotales.Secrets.Darwin
             /// <summary>
             /// A pointer to the attribute data.
             /// </summary>
-            public IntPtr Data;
+            public nint Data;
         }
     }
 }

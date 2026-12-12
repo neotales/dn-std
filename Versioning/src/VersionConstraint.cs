@@ -248,11 +248,11 @@ namespace Neotales.Versioning
                 ? IncrementMajor(version)
                 : parts == 1
                     ? IncrementMajor(version)
-                : version.Minor > 0
-                    ? IncrementMinor(version)
-                    : parts == 2
+                    : version.Minor > 0
                         ? IncrementMinor(version)
-                    : IncrementPatch(version);
+                        : parts == 2
+                            ? IncrementMinor(version)
+                            : IncrementPatch(version);
             comparators = [new(Comparison.GreaterOrEqual, version), new(Comparison.Less, maximum)];
             return true;
         }

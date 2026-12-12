@@ -190,7 +190,7 @@ namespace Neotales
             return AnsiMode.FourBit;
         }
 
-        private static bool InternalEnableVirtualTerminalProcessing(IntPtr handle)
+        private static bool InternalEnableVirtualTerminalProcessing(nint handle)
         {
             var (ok, mode) = GetConsoleMode(handle);
 
@@ -201,7 +201,7 @@ namespace Neotales
             return Interop.Kernel32.SetConsoleMode(handle, mode);
         }
 
-        private static (bool, int) GetConsoleMode(IntPtr handle)
+        private static (bool, int) GetConsoleMode(nint handle)
         {
             if (!Interop.Kernel32.GetConsoleMode(handle, out var mode))
             {
@@ -211,7 +211,7 @@ namespace Neotales
             return (true, mode);
         }
 
-        private static IntPtr GetStdPipeHandle(bool isError)
+        private static nint GetStdPipeHandle(bool isError)
         {
             return Interop.Kernel32.GetStdHandle(isError
                 ? Interop.Kernel32.STD_ERROR_HANDLE

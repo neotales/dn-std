@@ -31,7 +31,7 @@ namespace Neotales.Secrets.Win32
         /// </example>
         /// </remarks>
         [DllImport("Advapi32.dll", EntryPoint = "CredReadW", CharSet = CharSet.Unicode, SetLastError = true)]
-        internal static extern bool ReadCredential([In] string target, [In] WinCredType type, [In] int reservedFlag, out IntPtr credentialPtr);
+        internal static extern bool ReadCredential([In] string target, [In] WinCredType type, [In] int reservedFlag, out nint credentialPtr);
 
         /// <summary>
         /// Writes a credential to the Windows Credential Manager.
@@ -61,7 +61,7 @@ namespace Neotales.Secrets.Win32
         /// </example>
         /// </remarks>
         [DllImport("Advapi32.dll", EntryPoint = "CredFree", SetLastError = true)]
-        internal static extern void FreeCredential([In] IntPtr credentialPointer);
+        internal static extern void FreeCredential([In] nint credentialPointer);
 
         /// <summary>
         /// Deletes a credential from the Windows Credential Manager.
@@ -96,6 +96,6 @@ namespace Neotales.Secrets.Win32
         /// </example>
         /// </remarks>
         [DllImport("Advapi32.dll", EntryPoint = "CredEnumerateW", SetLastError = true, CharSet = CharSet.Unicode)]
-        internal static extern bool EnumerateCredentials([In] string? filter, [In] int flags, out int count, out IntPtr credentialPtrs);
+        internal static extern bool EnumerateCredentials([In] string? filter, [In] int flags, out int count, out nint credentialPtrs);
     }
 }

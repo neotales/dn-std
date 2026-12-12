@@ -33,10 +33,10 @@ namespace Neotales.Secrets.Darwin
         public static IReadOnlyList<KeyringRecord> ListSecrets(string service)
         {
             var records = new List<KeyringRecord>();
-            IntPtr searchRef = IntPtr.Zero;
-            IntPtr attrData = IntPtr.Zero;
-            IntPtr attrPtr = IntPtr.Zero;
-            IntPtr attrListPtr = IntPtr.Zero;
+            nint searchRef = nint.Zero;
+            nint attrData = nint.Zero;
+            nint attrPtr = nint.Zero;
+            nint attrListPtr = nint.Zero;
 
             try
             {
@@ -60,7 +60,7 @@ namespace Neotales.Secrets.Darwin
                 attrListPtr = Marshal.AllocHGlobal(Marshal.SizeOf<SecKeychainAttributeList>());
                 Marshal.StructureToPtr(attributeList, attrListPtr, false);
 
-                var error = SecKeychainSearchCreateFromAttributes(IntPtr.Zero, SecItemClassGenericPassword, attrListPtr, out searchRef);
+                var error = SecKeychainSearchCreateFromAttributes(nint.Zero, SecItemClassGenericPassword, attrListPtr, out searchRef);
 
                 if (DarwinStatus.IsNotFound(error))
                     return records;
@@ -69,7 +69,7 @@ namespace Neotales.Secrets.Darwin
 
                 while (true)
                 {
-                    IntPtr itemRef = IntPtr.Zero;
+                    nint itemRef = nint.Zero;
                     error = SecKeychainSearchCopyNext(searchRef, out itemRef);
 
                     if (DarwinStatus.IsNotFound(error))
@@ -77,7 +77,7 @@ namespace Neotales.Secrets.Darwin
 
                     ThrowOnError(error);
 
-                    if (itemRef == IntPtr.Zero)
+                    if (itemRef == nint.Zero)
                         break;
 
                     try
@@ -87,23 +87,23 @@ namespace Neotales.Secrets.Darwin
                     }
                     finally
                     {
-                        if (itemRef != IntPtr.Zero)
+                        if (itemRef != nint.Zero)
                             CFRelease(itemRef);
                     }
                 }
             }
             finally
             {
-                if (attrData != IntPtr.Zero)
+                if (attrData != nint.Zero)
                     Marshal.FreeHGlobal(attrData);
 
-                if (attrPtr != IntPtr.Zero)
+                if (attrPtr != nint.Zero)
                     Marshal.FreeHGlobal(attrPtr);
 
-                if (attrListPtr != IntPtr.Zero)
+                if (attrListPtr != nint.Zero)
                     Marshal.FreeHGlobal(attrListPtr);
 
-                if (searchRef != IntPtr.Zero)
+                if (searchRef != nint.Zero)
                     CFRelease(searchRef);
             }
 
@@ -125,13 +125,13 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         public static bool DeleteSecret(string service, string account)
         {
-            IntPtr passwordData = IntPtr.Zero;
-            IntPtr itemRef = IntPtr.Zero;
+            nint passwordData = nint.Zero;
+            nint itemRef = nint.Zero;
 
             try
             {
                 var error = SecKeychainFindGenericPassword(
-                    IntPtr.Zero,
+                    nint.Zero,
                     (uint)service.Length,
                     service,
                     (uint)account.Length,
@@ -144,7 +144,7 @@ namespace Neotales.Secrets.Darwin
                     return false;
                 ThrowOnError(error);
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     error = SecKeychainItemDelete(itemRef);
                     if (DarwinStatus.IsNotFound(error))
@@ -162,12 +162,12 @@ namespace Neotales.Secrets.Darwin
             }
             finally
             {
-                if (passwordData != IntPtr.Zero)
+                if (passwordData != nint.Zero)
                 {
-                    SecKeychainItemFreeContent(IntPtr.Zero, passwordData);
+                    SecKeychainItemFreeContent(nint.Zero, passwordData);
                 }
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     CFRelease(itemRef);
                 }
@@ -188,13 +188,13 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         public static bool DeleteSecret(string service)
         {
-            IntPtr passwordData = IntPtr.Zero;
-            IntPtr itemRef = IntPtr.Zero;
+            nint passwordData = nint.Zero;
+            nint itemRef = nint.Zero;
 
             try
             {
                 var error = SecKeychainFindGenericPassword(
-                    IntPtr.Zero,
+                    nint.Zero,
                     (uint)service.Length,
                     service,
                     0,
@@ -207,7 +207,7 @@ namespace Neotales.Secrets.Darwin
                     return false;
                 ThrowOnError(error);
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     error = SecKeychainItemDelete(itemRef);
                     if (DarwinStatus.IsNotFound(error))
@@ -225,12 +225,12 @@ namespace Neotales.Secrets.Darwin
             }
             finally
             {
-                if (passwordData != IntPtr.Zero)
+                if (passwordData != nint.Zero)
                 {
-                    SecKeychainItemFreeContent(IntPtr.Zero, passwordData);
+                    SecKeychainItemFreeContent(nint.Zero, passwordData);
                 }
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     CFRelease(itemRef);
                 }
@@ -252,13 +252,13 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         public static void SetSecret(string service, string account, byte[] password)
         {
-            IntPtr passwordData = IntPtr.Zero;
-            IntPtr itemRef = IntPtr.Zero;
+            nint passwordData = nint.Zero;
+            nint itemRef = nint.Zero;
 
             try
             {
                 var error = SecKeychainFindGenericPassword(
-                    IntPtr.Zero,
+                    nint.Zero,
                     (uint)service.Length,
                     service,
                     (uint)account.Length,
@@ -270,17 +270,17 @@ namespace Neotales.Secrets.Darwin
                 if (!DarwinStatus.IsNotFound(error))
                     ThrowOnError(error);
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     ThrowOnError(
-                        SecKeychainItemModifyAttributesAndData(itemRef, IntPtr.Zero, (uint)password.Length, password),
+                        SecKeychainItemModifyAttributesAndData(itemRef, nint.Zero, (uint)password.Length, password),
                         $"Could not update password for {service}/{account}");
                 }
                 else
                 {
                     ThrowOnError(
                         SecKeychainAddGenericPassword(
-                            IntPtr.Zero,
+                            nint.Zero,
                             (uint)service.Length,
                             service,
                             (uint)account.Length,
@@ -293,12 +293,12 @@ namespace Neotales.Secrets.Darwin
             }
             finally
             {
-                if (passwordData != IntPtr.Zero)
+                if (passwordData != nint.Zero)
                 {
-                    SecKeychainItemFreeContent(IntPtr.Zero, passwordData);
+                    SecKeychainItemFreeContent(nint.Zero, passwordData);
                 }
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     CFRelease(itemRef);
                 }
@@ -358,13 +358,13 @@ namespace Neotales.Secrets.Darwin
 
         private static byte[]? FindSecretAsBytes(string service, string account)
         {
-            IntPtr passwordData = IntPtr.Zero;
-            IntPtr itemRef = IntPtr.Zero;
+            nint passwordData = nint.Zero;
+            nint itemRef = nint.Zero;
 
             try
             {
                 var error = SecKeychainFindGenericPassword(
-                    IntPtr.Zero,
+                    nint.Zero,
                     (uint)service.Length,
                     service,
                     (uint)account.Length,
@@ -385,29 +385,29 @@ namespace Neotales.Secrets.Darwin
             }
             finally
             {
-                if (passwordData != IntPtr.Zero)
+                if (passwordData != nint.Zero)
                 {
-                    SecKeychainItemFreeContent(IntPtr.Zero, passwordData);
+                    SecKeychainItemFreeContent(nint.Zero, passwordData);
                 }
 
-                if (itemRef != IntPtr.Zero)
+                if (itemRef != nint.Zero)
                 {
                     CFRelease(itemRef);
                 }
             }
         }
 
-        private static KeyringRecord GetItemRecord(IntPtr itemRef, string service)
+        private static KeyringRecord GetItemRecord(nint itemRef, string service)
         {
             string account = GetAccountAttribute(itemRef);
             return new KeyringRecord(service, account);
         }
 
-        private static string GetAccountAttribute(IntPtr itemRef)
+        private static string GetAccountAttribute(nint itemRef)
         {
-            IntPtr tagArrayPtr = IntPtr.Zero;
-            IntPtr formatArrayPtr = IntPtr.Zero;
-            IntPtr attrListPtr = IntPtr.Zero;
+            nint tagArrayPtr = nint.Zero;
+            nint formatArrayPtr = nint.Zero;
+            nint attrListPtr = nint.Zero;
 
             try
             {
@@ -424,7 +424,7 @@ namespace Neotales.Secrets.Darwin
                     Format = formatArrayPtr,
                 };
 
-                var error = SecKeychainItemCopyAttributesAndData(itemRef, ref attributeInfo, IntPtr.Zero, out attrListPtr, out var _, IntPtr.Zero);
+                var error = SecKeychainItemCopyAttributesAndData(itemRef, ref attributeInfo, nint.Zero, out attrListPtr, out var _, nint.Zero);
 
                 ThrowOnError(error);
 
@@ -435,7 +435,7 @@ namespace Neotales.Secrets.Darwin
                 var attrBytes = ToByteArray(attrList.Attributes, Marshal.SizeOf<SecKeychainAttribute>() * (int)attrList.Count);
                 var attributes = ToStructArray<SecKeychainAttribute>(attrBytes);
 
-                if (attributes.Length == 0 || attributes[0].Data == IntPtr.Zero)
+                if (attributes.Length == 0 || attributes[0].Data == nint.Zero)
                     return string.Empty;
 
                 var accountBytes = ToByteArray(attributes[0].Data, attributes[0].Length);
@@ -443,14 +443,14 @@ namespace Neotales.Secrets.Darwin
             }
             finally
             {
-                if (tagArrayPtr != IntPtr.Zero)
+                if (tagArrayPtr != nint.Zero)
                     Marshal.FreeHGlobal(tagArrayPtr);
 
-                if (formatArrayPtr != IntPtr.Zero)
+                if (formatArrayPtr != nint.Zero)
                     Marshal.FreeHGlobal(formatArrayPtr);
 
-                if (attrListPtr != IntPtr.Zero)
-                    SecKeychainItemFreeAttributesAndData(attrListPtr, IntPtr.Zero);
+                if (attrListPtr != nint.Zero)
+                    SecKeychainItemFreeAttributesAndData(attrListPtr, nint.Zero);
             }
         }
     }

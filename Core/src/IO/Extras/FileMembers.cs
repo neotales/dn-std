@@ -476,7 +476,6 @@ namespace Neotales.IO.Extras
                 Encoding encoding,
                 CancellationToken cancellationToken = default)
                     => File.WriteAllTextAsync(path, contents, encoding, cancellationToken);
-
         }
     }
 }

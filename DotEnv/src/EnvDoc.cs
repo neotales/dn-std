@@ -74,7 +74,11 @@ namespace Neotales.DotEnv
         /// </remarks>
         public string? this[string key]
         {
-            get => this.Get(key);
+            get
+            {
+                return this.Get(key);
+            }
+
             set
             {
                 if (value is null)

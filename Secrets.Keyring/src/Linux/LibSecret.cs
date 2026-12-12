@@ -29,7 +29,7 @@ namespace Neotales.Secrets.Linux
 
         private const string BinarySecretPrefix = "neotales:binary:v1:";
 
-        private static IntPtr schemaPtr = IntPtr.Zero;
+        private static nint schemaPtr = nint.Zero;
 
         /// <summary>
         /// Deletes a secret from the Linux secret service.
@@ -48,7 +48,7 @@ namespace Neotales.Secrets.Linux
         public static bool DeleteSecret(string service, string account)
         {
             var schema = GetSchemaPtr();
-            var result = secret_password_clear_sync(schema, IntPtr.Zero, out IntPtr error, "service", service, "account", account, IntPtr.Zero);
+            var result = secret_password_clear_sync(schema, nint.Zero, out nint error, "service", service, "account", account, nint.Zero);
 
             OsSecretException.ThrowIfError(error);
 
@@ -78,13 +78,13 @@ namespace Neotales.Secrets.Linux
                 SecretCollectionDefault,
                 $"{service}/{account}",
                 secret,
-                IntPtr.Zero,
-                out IntPtr error,
+                nint.Zero,
+                out nint error,
                 "service",
                 service,
                 "account",
                 account,
-                IntPtr.Zero);
+                nint.Zero);
 
             OsSecretException.ThrowIfError(error);
 
@@ -129,7 +129,7 @@ namespace Neotales.Secrets.Linux
         public static string? GetSecret(string service, string account)
         {
             var schema = GetSchemaPtr();
-            var result = secret_password_lookup_sync(schema, IntPtr.Zero, out IntPtr error, "service", service, "account", account, IntPtr.Zero);
+            var result = secret_password_lookup_sync(schema, nint.Zero, out nint error, "service", service, "account", account, nint.Zero);
 
             OsSecretException.ThrowIfError(error);
 
@@ -184,7 +184,7 @@ namespace Neotales.Secrets.Linux
 
             var schema = GetSchemaPtr();
             var flags = (byte)(SecretSearchFlags.All | SecretSearchFlags.Unlock | SecretSearchFlags.LoadSecrets);
-            var listPtr = secret_service_search_sync(IntPtr.Zero, schema, ht.Handle, flags, IntPtr.Zero, out IntPtr error);
+            var listPtr = secret_service_search_sync(nint.Zero, schema, ht.Handle, flags, nint.Zero, out nint error);
 
             OsSecretException.ThrowIfError(error);
             ht.Free();
@@ -222,13 +222,13 @@ namespace Neotales.Secrets.Linux
         /// <param name="error">Receives a GError, which the caller frees.</param>
         /// <returns>A GList of SecretItem, or <see cref="IntPtr.Zero"/> on failure.</returns>
         [DllImport(LibSecretName, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_service_search_sync(
-            IntPtr service,
-            IntPtr schema,
-            IntPtr attributes,
+        internal static extern nint secret_service_search_sync(
+            nint service,
+            nint schema,
+            nint attributes,
             uint flags,
-            IntPtr cancellable,
-            out IntPtr error);
+            nint cancellable,
+            out nint error);
 
         /// <summary>
         /// Reads the attributes of an item.
@@ -236,7 +236,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="item">The item to read.</param>
         /// <returns>A GHashTable the caller must free with g_hash_table_unref.</returns>
         [DllImport(LibSecretName, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_item_get_attributes(IntPtr item);
+        internal static extern nint secret_item_get_attributes(nint item);
 
         /// <summary>
         /// Reads the text of a secret value. The returned string is owned by the
@@ -245,7 +245,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="value">The value to read.</param>
         /// <returns>The secret text.</returns>
         [DllImport(LibSecretName, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_value_get_text(IntPtr value);
+        internal static extern nint secret_value_get_text(nint value);
 
         /// <summary>
         /// Reads the secret value of an item, which may be locked or may need the
@@ -254,7 +254,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="item">The item to read.</param>
         /// <returns>A SecretValue, or <see cref="IntPtr.Zero"/> on failure.</returns>
         [DllImport(LibSecretName, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_item_get_secret(IntPtr item);
+        internal static extern nint secret_item_get_secret(nint item);
 
         // LPUTF8Str is libsecret's encoding; CA2101 does not recognize this marshaling.
 #pragma warning disable CA2101
@@ -272,14 +272,14 @@ namespace Neotales.Secrets.Linux
         /// <returns><see langword="true"/> on success.</returns>
         [DllImport(LibSecretName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern bool secret_password_clear_sync(
-            IntPtr schema,
-            IntPtr cancellable,
-            out IntPtr error,
+            nint schema,
+            nint cancellable,
+            out nint error,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute2,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value2,
-            IntPtr end);
+            nint end);
 
         /// <summary>
         /// Reads the secret matching a schema and an attribute set.
@@ -294,15 +294,15 @@ namespace Neotales.Secrets.Linux
         /// <param name="end">The null terminator that ends the attribute list.</param>
         /// <returns>A newly allocated string the caller frees with g_free, or <see cref="IntPtr.Zero"/>.</returns>
         [DllImport(LibSecretName, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_password_lookup_sync(
-            IntPtr schema,
-            IntPtr cancellable,
-            out IntPtr error,
+        internal static extern nint secret_password_lookup_sync(
+            nint schema,
+            nint cancellable,
+            out nint error,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute2,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value2,
-            IntPtr end);
+            nint end);
 
         /// <summary>
         /// Creates a schema. The variadic attribute list is written out with
@@ -319,7 +319,7 @@ namespace Neotales.Secrets.Linux
         /// <param name="end">The null terminator that ends the attribute list.</param>
         /// <returns>A new SecretSchema.</returns>
         [DllImport(LibSecretName, CallingConvention = CallingConvention.Cdecl)]
-        internal static extern IntPtr secret_schema_new([MarshalAs(UnmanagedType.LPUTF8Str)] string name, int flags, [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute1, int type1, [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute2, int type2, IntPtr end);
+        internal static extern nint secret_schema_new([MarshalAs(UnmanagedType.LPUTF8Str)] string name, int flags, [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute1, int type1, [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute2, int type2, nint end);
 
         /// <summary>
         /// Stores a secret under a collection, a name and an attribute set.
@@ -338,17 +338,17 @@ namespace Neotales.Secrets.Linux
         /// <returns><see langword="true"/> on success.</returns>
         [DllImport(LibSecretName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern bool secret_password_store_sync(
-            IntPtr schema,
+            nint schema,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string collection,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string name,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string secret,
-            IntPtr cancellable,
-            out IntPtr error,
+            nint cancellable,
+            out nint error,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value1,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string attribute2,
             [MarshalAs(UnmanagedType.LPUTF8Str)] string value2,
-            IntPtr end);
+            nint end);
 #pragma warning restore CA2101
 
         /// <summary>
@@ -357,12 +357,12 @@ namespace Neotales.Secrets.Linux
         /// leak it.
         /// </summary>
         /// <returns>The schema the service and account attributes are stored under.</returns>
-        private static IntPtr GetSchemaPtr()
+        private static nint GetSchemaPtr()
         {
-            if (schemaPtr != IntPtr.Zero)
+            if (schemaPtr != nint.Zero)
                 return schemaPtr;
 
-            schemaPtr = secret_schema_new("org.freedesktop.Secret.Generic", 0, "service", 0, "account", 0, IntPtr.Zero);
+            schemaPtr = secret_schema_new("org.freedesktop.Secret.Generic", 0, "service", 0, "account", 0, nint.Zero);
             return schemaPtr;
         }
 

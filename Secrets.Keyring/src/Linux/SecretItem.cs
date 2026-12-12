@@ -39,7 +39,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Secret;
+        public nint Secret;
 
         /// <summary>
         /// A value indicating whether the item is locked.
@@ -88,6 +88,6 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public IntPtr Attributes;
+        public nint Attributes;
     }
 }

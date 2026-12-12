@@ -3,9 +3,9 @@ using Neotales.Extras;
 namespace Neotales
 {
 
-    /// <summary>
+    /// <content>
     /// Provides methods for working with environment variables and the environment PATH variable.
-    /// </summary>
+    /// </content>
     /// <remarks>
     /// <para>
     /// This <c>Environ</c> class is designd to be imported with the <c>using static Neotales.Environ;</c>

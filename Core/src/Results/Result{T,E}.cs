@@ -615,7 +615,7 @@ namespace Neotales.Results
             => this.ErrorOrDefault();
 
         /// <summary>
-        /// Explicit interface implementation for <see cref="IResult&lt;T, E&gt;"/> typed payload.
+        /// Explicit interface implementation for <see cref="IResult{T, E}"/> typed payload.
         /// </summary>
         /// <param name="error">Output typed error.</param>
         /// <returns>True when error exists.</returns>

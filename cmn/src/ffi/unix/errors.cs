@@ -409,7 +409,7 @@ internal static partial class FFI
                 message = buffer;
             }
 
-            return Marshal.PtrToStringUTF8((IntPtr)message)!;
+            return Marshal.PtrToStringUTF8((nint)message)!;
         }
 
 #if SERIAL_PORTS

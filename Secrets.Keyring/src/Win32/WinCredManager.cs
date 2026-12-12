@@ -59,7 +59,7 @@ namespace Neotales.Secrets.Win32
             WinCredPersistence persistence)
         {
             var targetName = serviceAsKey ? service : $"{service}/{account}";
-            IntPtr data = Marshal.AllocCoTaskMem(secret.Length);
+            nint data = Marshal.AllocCoTaskMem(secret.Length);
             try
             {
                 if (secret.Length > 0)
@@ -88,7 +88,7 @@ namespace Neotales.Secrets.Win32
             }
             finally
             {
-                if (data != IntPtr.Zero)
+                if (data != nint.Zero)
                     Marshal.FreeCoTaskMem(data);
             }
         }
@@ -266,7 +266,7 @@ namespace Neotales.Secrets.Win32
             if (!isEnumerated)
                 return WinCredErrors.EnumerationFailure(errorCode);
 
-            if (count == 0 && credentialPtrs == IntPtr.Zero)
+            if (count == 0 && credentialPtrs == nint.Zero)
                 return [];
 
             using var credentialHandle = new CredentialHandle(credentialPtrs);

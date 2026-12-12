@@ -2,16 +2,12 @@ using System.Runtime.InteropServices;
 
 #pragma warning disable CS0649, SA1025, SA1310
 
-/// <summary>
-/// The portable unix interop declarations, in the global namespace so a linking
-/// project can drop them in without a name collision.
-/// </summary>
 internal static partial class FFI
 {
-    /// <summary>
+    /// <content>
     /// The C standard library calls this assembly uses, and the group database
     /// layout they return.
-    /// </summary>
+    /// </content>
     internal static partial class Libc
     {
         /// <summary>Looks a group up by id, into a caller supplied buffer.</summary>
@@ -53,11 +49,11 @@ internal static partial class FFI
             var size = 512;
             var stackBuf = stackalloc byte[size];
             Group group;
-            IntPtr groupPtr;
+            nint groupPtr;
             int result = getgrnamr(name, out group, stackBuf, size, out groupPtr);
             if (result == 0)
             {
-                if (groupPtr == IntPtr.Zero)
+                if (groupPtr == nint.Zero)
                 {
                     // No such group
                     return null;
@@ -75,7 +71,7 @@ internal static partial class FFI
                     result = getgrnamr(name, out group, (byte*)buf, size, out groupPtr);
                     if (result == 0)
                     {
-                        if (groupPtr == IntPtr.Zero)
+                        if (groupPtr == nint.Zero)
                         {
                             // No such group
                             return null;
@@ -111,17 +107,17 @@ internal static partial class FFI
             var size = 512;
             var stackBuf = stackalloc byte[size];
             Group group;
-            IntPtr groupPtr;
+            nint groupPtr;
             int result = getgrgidr(groupId, out group, stackBuf, size, out groupPtr);
             if (result == 0)
             {
-                if (groupPtr == IntPtr.Zero)
+                if (groupPtr == nint.Zero)
                 {
                     // No such group
                     return null;
                 }
 
-                return Marshal.PtrToStringUTF8((IntPtr)group.Name);
+                return Marshal.PtrToStringUTF8((nint)group.Name);
             }
 
             while (true)
@@ -133,13 +129,13 @@ internal static partial class FFI
                     result = getgrgidr(groupId, out group, (byte*)buf, size, out groupPtr);
                     if (result == 0)
                     {
-                        if (groupPtr == IntPtr.Zero)
+                        if (groupPtr == nint.Zero)
                         {
                             // No such group
                             return null;
                         }
 
-                        return Marshal.PtrToStringUTF8((IntPtr)group.Name);
+                        return Marshal.PtrToStringUTF8((nint)group.Name);
                     }
 
                     if (result == 0x10047)
@@ -182,7 +178,7 @@ internal static partial class FFI
             /// An array of byte pointers naming the members, terminated by a null
             /// pointer.
             /// </summary>
-            internal IntPtr Members; // This is an array of byte pointers, representing group members
+            internal nint Members; // This is an array of byte pointers, representing group members
         }
     }
 }

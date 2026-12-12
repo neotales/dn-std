@@ -218,7 +218,11 @@ public class PathFinder
     /// </remarks>
     public PathHint? this[string name]
     {
-        get => this.entries.TryGetValue(name, out var entry) ? entry : null;
+        get
+        {
+            return this.entries.TryGetValue(name, out var entry) ? entry : null;
+        }
+
         set
         {
             if (value is null)

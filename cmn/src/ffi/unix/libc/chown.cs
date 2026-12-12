@@ -1,15 +1,8 @@
 using System.Runtime.InteropServices;
 #pragma warning disable S3903 // Types should be defined in named namespaces
 
-/// <summary>
-/// The portable unix interop declarations, in the global namespace so a linking
-/// project can drop them in without a name collision.
-/// </summary>
 internal static partial class FFI
 {
-    /// <summary>
-    /// The C standard library calls this assembly uses.
-    /// </summary>
     internal static partial class Libc
     {
         /// <summary>Changes the owner or the group of a file or directory.</summary>

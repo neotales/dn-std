@@ -3,9 +3,9 @@ using System.Runtime.Versioning;
 
 namespace Neotales.Exec;
 
-/// <summary>
+/// <content>
 /// A concrete command class for executing processes.
-/// </summary>
+/// </content>
 /// <remarks>
 /// <example>
 /// <code lang="csharp">

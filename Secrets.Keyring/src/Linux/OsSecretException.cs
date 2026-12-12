@@ -104,7 +104,7 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public static OsSecretException Create(IntPtr error)
+        public static OsSecretException Create(nint error)
         {
             try
             {
@@ -133,9 +133,9 @@ namespace Neotales.Secrets.Linux
         /// </code>
         /// </example>
         /// </remarks>
-        public static void ThrowIfError(IntPtr error)
+        public static void ThrowIfError(nint error)
         {
-            if (error == IntPtr.Zero)
+            if (error == nint.Zero)
                 return;
 
             throw Create(error);
@@ -144,7 +144,7 @@ namespace Neotales.Secrets.Linux
         private static class NativeMethods
         {
             [DllImport(Libraries.Glib, EntryPoint = "g_error_free", CallingConvention = CallingConvention.Cdecl)]
-            public static extern void g_error_free(IntPtr error);
+            public static extern void g_error_free(nint error);
         }
     }
 }

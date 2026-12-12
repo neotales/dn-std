@@ -589,9 +589,7 @@ namespace Neotales
         /// </example>
         /// </remarks>
         public static string BgYellow(string text)
-            => AnsiSettings.Current.Mode == AnsiMode.None ?
-                text :
-                $"\u001b[43m{text}\u001b[49m";
+            => AnsiSettings.Current.Mode == AnsiMode.None ? text : $"\u001b[43m{text}\u001b[49m";
 
         /// <summary>
         /// Applies blue background color to the specified text.

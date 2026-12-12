@@ -6,16 +6,12 @@ using System.Runtime.InteropServices;
 #pragma warning disable CS0649
 #pragma warning disable S3903 // Types should be defined in named namespaces
 
-/// <summary>
-/// The portable unix interop declarations, in the global namespace so a linking
-/// project can drop them in without a name collision.
-/// </summary>
 internal static partial class FFI
 {
-    /// <summary>
+    /// <content>
     /// The System.Native shim calls this assembly uses, and the password database
     /// layout they return.
-    /// </summary>
+    /// </content>
     internal static partial class Sys
     {
         /// <summary>Looks a user up by id, into a caller supplied buffer.</summary>
@@ -98,7 +94,7 @@ internal static partial class FFI
             int result = GetPwUidR(uid, out pwd, stackBuf, size);
             if (result == 0)
             {
-                return Marshal.PtrToStringUTF8((IntPtr)pwd.Name);
+                return Marshal.PtrToStringUTF8((nint)pwd.Name);
             }
 
             while (true)
@@ -110,7 +106,7 @@ internal static partial class FFI
                     result = GetPwUidR(uid, out pwd, (byte*)buf, size);
                     if (result == 0)
                     {
-                        return Marshal.PtrToStringUTF8((IntPtr)pwd.Name);
+                        return Marshal.PtrToStringUTF8((nint)pwd.Name);
                     }
 
                     if (result == (int)Error.ERANGE)
