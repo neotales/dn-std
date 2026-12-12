@@ -53,7 +53,6 @@ namespace Neotales.Secrets.Win32
         /// Frees the memory allocated for a credential.
         /// </summary>
         /// <param name="credentialPointer">The pointer to the credential memory.</param>
-        /// <returns>True if the memory was freed successfully, otherwise false.</returns>
         /// <remarks>
         /// <example>
         /// <code lang="csharp">
@@ -62,7 +61,7 @@ namespace Neotales.Secrets.Win32
         /// </example>
         /// </remarks>
         [DllImport("Advapi32.dll", EntryPoint = "CredFree", SetLastError = true)]
-        internal static extern bool FreeCredential([In] IntPtr credentialPointer);
+        internal static extern void FreeCredential([In] IntPtr credentialPointer);
 
         /// <summary>
         /// Deletes a credential from the Windows Credential Manager.

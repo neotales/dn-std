@@ -114,6 +114,20 @@ namespace Neotales.Secrets.Tests
         }
 
         [Fact]
+        public void WindowsMissingByteReadAndDeleteAreIdempotent()
+        {
+            RequireAvailableKeyring();
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows Credential Manager behavior is platform-specific.");
+
+            var service = $"Missing_{Guid.NewGuid():N}";
+            const string account = "synthetic";
+            Assert.Null(Keyring.GetSecret(service, account));
+            Assert.Empty(Keyring.GetSecretAsBytes(service, account));
+            Keyring.DeleteSecret(service, account);
+            Keyring.DeleteSecret(service, account);
+        }
+
+        [Fact]
         public void DeleteSecret_RemovesSecret()
         {
             RequireAvailableKeyring();

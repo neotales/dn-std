@@ -144,7 +144,7 @@ namespace Neotales.Secrets.Win32
         /// </summary>
         /// <param name="service">The name of the service.</param>
         /// <param name="account">The account name.</param>
-        /// <returns>The secret value as a byte array.</returns>
+        /// <returns>The secret value as a byte array, or an empty array if not found.</returns>
         /// <remarks>
         /// <example>
         /// <code lang="csharp">
@@ -158,7 +158,10 @@ namespace Neotales.Secrets.Win32
             var isRead = NativeMethods.ReadCredential(targetName, WinCredType.Generic, 0, out var credentialPtr);
             int errorCode = Marshal.GetLastWin32Error();
             if (!isRead)
-                throw new InvalidOperationException($"ReadCredential failed with error code {errorCode}");
+            {
+                WinCredErrors.ThrowUnlessNotFound(errorCode, "ReadCredential");
+                return [];
+            }
 
             using var credentialHandle = new CredentialHandle(credentialPtr);
             return credentialHandle.GetSecretAsBytes();
@@ -182,7 +185,10 @@ namespace Neotales.Secrets.Win32
             var targetName = $"{service}/{account}";
             var isRead = NativeMethods.ReadCredential(targetName, WinCredType.Generic, 0, out var credentialPtr);
             if (!isRead)
+            {
+                WinCredErrors.ThrowUnlessNotFound(Marshal.GetLastWin32Error(), "ReadCredential");
                 return null;
+            }
 
             using var credentialHandle = new CredentialHandle(credentialPtr);
             return credentialHandle.GetSecret();
@@ -220,6 +226,7 @@ namespace Neotales.Secrets.Win32
         /// <param name="account">The account name.</param>
         /// <param name="serviceAsKey">Whether the service name was used as the full target name.</param>
         /// <remarks>
+        /// A missing credential is treated as already deleted.
         /// <example>
         /// <code lang="csharp">
         /// WinCredManager.DeleteSecret("MyService", "MyAccount");
@@ -231,10 +238,8 @@ namespace Neotales.Secrets.Win32
             var targetName = serviceAsKey ? service : $"{service}/{account}";
             var isDeleted = NativeMethods.DeleteCredential(targetName, WinCredType.Generic, 0);
             int errorCode = Marshal.GetLastWin32Error();
-            if (isDeleted)
-                return;
-
-            throw new InvalidOperationException($"DeleteCredential failed with error code {errorCode}");
+            if (!isDeleted)
+                WinCredErrors.ThrowUnlessNotFound(errorCode, "DeleteCredential");
         }
 
         /// <summary>
@@ -259,7 +264,10 @@ namespace Neotales.Secrets.Win32
             var isEnumerated = NativeMethods.EnumerateCredentials(null, 0, out var count, out var credentialPtrs);
             int errorCode = Marshal.GetLastWin32Error();
             if (!isEnumerated)
-                throw new InvalidOperationException($"EnumerateCredentials failed with error code {errorCode}");
+                return WinCredErrors.EnumerationFailure(errorCode);
+
+            if (count == 0 && credentialPtrs == IntPtr.Zero)
+                return [];
 
             using var credentialHandle = new CredentialHandle(credentialPtrs);
             return credentialHandle.AllocateCredentials(count);
