@@ -42,6 +42,10 @@ Use the project matching the desired library; inspect its project file for trans
 
 Package notes identify project references and platform requirements. Ansi references Colors.Primitives; Exec references Core. Core and Ansi include package-specific third-party notices; see their package guides.
 
+## Provenance
+
+These eight libraries were rehomed from public neotales/dn-lib commit `2bd3108166c8725275011b49ffeb10cb6aac1d3f` (exported origin revision `79faf48ab85d23fcdbf64e29924ac0338841cb58`), preserving package IDs, public API catalogs, tests, notices, and `cmn` linked source.
+
 ## License
 
 The repository is licensed under [MIT](LICENSE.md).
