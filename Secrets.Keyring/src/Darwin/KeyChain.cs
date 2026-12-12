@@ -62,7 +62,7 @@ namespace Neotales.Secrets.Darwin
 
                 var error = SecKeychainSearchCreateFromAttributes(IntPtr.Zero, SecItemClassGenericPassword, attrListPtr, out searchRef);
 
-                if (error == ErrorSecItemNotFound)
+                if (DarwinStatus.IsNotFound(error))
                     return records;
 
                 ThrowOnError(error);
@@ -72,7 +72,7 @@ namespace Neotales.Secrets.Darwin
                     IntPtr itemRef = IntPtr.Zero;
                     error = SecKeychainSearchCopyNext(searchRef, out itemRef);
 
-                    if (error == ErrorSecItemNotFound)
+                    if (DarwinStatus.IsNotFound(error))
                         break;
 
                     ThrowOnError(error);
@@ -130,7 +130,7 @@ namespace Neotales.Secrets.Darwin
 
             try
             {
-                SecKeychainFindGenericPassword(
+                var error = SecKeychainFindGenericPassword(
                     IntPtr.Zero,
                     (uint)service.Length,
                     service,
@@ -140,10 +140,16 @@ namespace Neotales.Secrets.Darwin
                     out passwordData,
                     out itemRef);
 
+                if (DarwinStatus.IsNotFound(error))
+                    return false;
+                ThrowOnError(error);
+
                 if (itemRef != IntPtr.Zero)
                 {
-                    ThrowOnError(
-                        SecKeychainItemDelete(itemRef));
+                    error = SecKeychainItemDelete(itemRef);
+                    if (DarwinStatus.IsNotFound(error))
+                        return false;
+                    ThrowOnError(error);
 
                     return true;
                 }
@@ -187,7 +193,7 @@ namespace Neotales.Secrets.Darwin
 
             try
             {
-                SecKeychainFindGenericPassword(
+                var error = SecKeychainFindGenericPassword(
                     IntPtr.Zero,
                     (uint)service.Length,
                     service,
@@ -197,10 +203,16 @@ namespace Neotales.Secrets.Darwin
                     out passwordData,
                     out itemRef);
 
+                if (DarwinStatus.IsNotFound(error))
+                    return false;
+                ThrowOnError(error);
+
                 if (itemRef != IntPtr.Zero)
                 {
-                    ThrowOnError(
-                        SecKeychainItemDelete(itemRef));
+                    error = SecKeychainItemDelete(itemRef);
+                    if (DarwinStatus.IsNotFound(error))
+                        return false;
+                    ThrowOnError(error);
 
                     return true;
                 }
@@ -245,7 +257,7 @@ namespace Neotales.Secrets.Darwin
 
             try
             {
-                SecKeychainFindGenericPassword(
+                var error = SecKeychainFindGenericPassword(
                     IntPtr.Zero,
                     (uint)service.Length,
                     service,
@@ -254,6 +266,9 @@ namespace Neotales.Secrets.Darwin
                     out uint _,
                     out passwordData,
                     out itemRef);
+
+                if (!DarwinStatus.IsNotFound(error))
+                    ThrowOnError(error);
 
                 if (itemRef != IntPtr.Zero)
                 {
@@ -321,11 +336,8 @@ namespace Neotales.Secrets.Darwin
         /// </remarks>
         public static string? GetSecret(string service, string account)
         {
-            var data = GetSecretAsBytes(service, account);
-            if (data.Length == 0)
-                return string.Empty;
-
-            return Encoding.UTF8.GetString(data);
+            var data = FindSecretAsBytes(service, account);
+            return data is null ? null : Encoding.UTF8.GetString(data);
         }
 
         /// <summary>
@@ -342,6 +354,9 @@ namespace Neotales.Secrets.Darwin
         /// </example>
         /// </remarks>
         public static byte[] GetSecretAsBytes(string service, string account)
+            => FindSecretAsBytes(service, account) ?? [];
+
+        private static byte[]? FindSecretAsBytes(string service, string account)
         {
             IntPtr passwordData = IntPtr.Zero;
             IntPtr itemRef = IntPtr.Zero;
@@ -358,10 +373,13 @@ namespace Neotales.Secrets.Darwin
                     out passwordData,
                     out itemRef);
 
-                if (error == NativeMethods.ErrorSecItemNotFound)
-                    return [];
+                if (DarwinStatus.IsNotFound(error))
+                    return null;
 
                 ThrowOnError(error);
+
+                if (passwordLength == 0)
+                    return [];
 
                 return NativeMethods.ToByteArray(passwordData, passwordLength);
             }
@@ -408,8 +426,7 @@ namespace Neotales.Secrets.Darwin
 
                 var error = SecKeychainItemCopyAttributesAndData(itemRef, ref attributeInfo, IntPtr.Zero, out attrListPtr, out var _, IntPtr.Zero);
 
-                if (error != 0)
-                    return string.Empty;
+                ThrowOnError(error);
 
                 var attrList = Marshal.PtrToStructure<SecKeychainAttributeList>(attrListPtr);
                 if (attrList.Count == 0)

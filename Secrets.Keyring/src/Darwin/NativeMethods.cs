@@ -21,7 +21,7 @@ namespace Neotales.Secrets.Darwin
         /// <summary>
         /// Error code for "item not found".
         /// </summary>
-        public const int ErrorSecItemNotFound = -25300;
+        public const int ErrorSecItemNotFound = DarwinStatus.ItemNotFound;
 
         /// <summary>
         /// The class for generic password items.
@@ -60,7 +60,7 @@ namespace Neotales.Secrets.Darwin
             /// <summary>
             /// Service item attribute.
             /// </summary>
-            ServiceItem = 1936553063,
+            ServiceItem = DarwinStatus.ServiceTag,
         }
 
         private const int ErrorSecNoSuchAttr = -25303;

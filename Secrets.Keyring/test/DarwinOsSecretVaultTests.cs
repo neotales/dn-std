@@ -47,6 +47,27 @@ namespace Neotales.Secrets.Tests
             Assert.Empty(records);
         }
 
+        [Fact]
+        public void MissingAndEmptyValuesRemainDistinct()
+        {
+            RequireGraphicalKeychainSession();
+            var vault = new DarwinOsSecretVault();
+            var service = $"NeotalesDarwinMissing_{Guid.NewGuid():N}";
+            const string account = "synthetic";
+            Assert.Null(vault.GetSecret(service, account));
+            Assert.Empty(vault.GetSecretAsBytes(service, account));
+            vault.DeleteSecret(service, account);
+            try
+            {
+                vault.SetSecret(service, account, string.Empty);
+                Assert.Equal(string.Empty, vault.GetSecret(service, account));
+            }
+            finally
+            {
+                vault.DeleteSecret(service, account);
+            }
+        }
+
         private static void RequireGraphicalKeychainSession()
         {
             Assert.SkipUnless(Environment.GetEnvironmentVariable("DN_STD_DARWIN_KEYRING_LIVE") == "1", "Set DN_STD_DARWIN_KEYRING_LIVE=1 only on an authorized isolated macOS test keychain.");
