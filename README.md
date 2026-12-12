@@ -6,7 +6,7 @@ Eight .NET libraries for shared primitives, command execution, dotenv files, sem
 
 ## Requirements and setup
 
-The projects target `net11.0`. Install the .NET SDK **11.0.100** (or a compatible later 11.0 SDK) from the [.NET download page](https://dotnet.microsoft.com/download/dotnet/11.0), then run from the repository root:
+The projects target `net11.0`. Install the .NET SDK **11.0.100** (pinned, no roll-forward) from the [.NET download page](https://dotnet.microsoft.com/download/dotnet/11.0), then run from the repository root:
 
 ```sh
 dotnet --version
@@ -44,4 +44,4 @@ Package notes identify project references and platform requirements. Ansi refere
 
 ## License
 
-The repository is licensed under [MIT](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+The repository is licensed under [MIT](LICENSE.md).

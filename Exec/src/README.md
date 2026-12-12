@@ -23,4 +23,4 @@ Piping connects process streams; the caller remains responsible for checking pip
 
 ## Dependencies and license
 
-Targets `net11.0`; references [Neotales.Core](../../Core/src/README.md). Script wrappers require their selected external command (for example, PowerShell) at runtime; the library does not install those tools. See the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`; references [Neotales.Core](../../Core/src/README.md). Script wrappers require their selected external command (for example, PowerShell) at runtime; the library does not install those tools. See the repository's [MIT license](../../LICENSE.md).

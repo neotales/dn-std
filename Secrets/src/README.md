@@ -37,4 +37,4 @@ The masker only knows values explicitly registered (and derivatives produced by 
 
 ## Dependencies and license
 
-Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](../../LICENSE.md).

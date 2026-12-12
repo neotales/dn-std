@@ -39,4 +39,4 @@ The operating-system stores have different availability and error behavior. This
 
 ## Dependencies and license
 
-Targets `net11.0`. Runtime native bindings and services are platform facilities, not installed by this package. See the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`. Runtime native bindings and services are platform facilities, not installed by this package. See the repository's [MIT license](../../LICENSE.md).

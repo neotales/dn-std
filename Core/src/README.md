@@ -43,4 +43,4 @@ These APIs are lower-level building blocks. `CommandArgs` tokenization is not a 
 
 ## Dependencies and license
 
-Targets `net11.0`; shared `cmn/` code is linked into this project. See [third-party notices](THIRD-PARTY-NOTICES.md) and the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`; shared `cmn/` code is linked into this project. See [third-party notices](THIRD-PARTY-NOTICES.md) and the repository's [MIT license](../../LICENSE.md).

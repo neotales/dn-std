@@ -24,4 +24,4 @@ The helpers return strings; they do not write to standard output. Callers choose
 
 ## Dependencies and license
 
-Targets `net11.0`; references [Neotales.Colors.Primitives](../../Colors.Primitives/src/README.md) for colour values. See the package's [third-party notices](THIRD-PARTY-NOTICES.md) and the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`; references [Neotales.Colors.Primitives](../../Colors.Primitives/src/README.md) for colour values. See the package's [third-party notices](THIRD-PARTY-NOTICES.md) and the repository's [MIT license](../../LICENSE.md).

@@ -30,4 +30,4 @@ Stream parsing reads the entire stream into memory before parsing; it is not a b
 
 ## Dependencies and license
 
-Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](https://github.com/neotales/dn-lib/blob/dev/LICENSE.md).
+Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](../../LICENSE.md).
