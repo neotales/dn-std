@@ -190,9 +190,9 @@ namespace Neotales.DotEnv
         /// </remarks>
         public string? Get(string key)
         {
-            foreach (var element in this.elements)
+            for (var i = this.elements.Count - 1; i >= 0; i--)
             {
-                if (element is EnvVariable v && v.Key == key)
+                if (this.elements[i] is EnvVariable v && v.Key == key)
                 {
                     return v.Value;
                 }
@@ -246,17 +246,19 @@ namespace Neotales.DotEnv
 
             var actualQuote = quote == QuoteStyle.Auto ? DetermineQuoteStyle(value) : quote;
 
+            var found = false;
             for (var i = 0; i < this.elements.Count; i++)
             {
                 if (this.elements[i] is EnvVariable v && v.Key == key)
                 {
                     v.Value = value;
                     v.Quote = actualQuote;
-                    return;
+                    found = true;
                 }
             }
 
-            this.elements.Add(new EnvVariable(key, value, actualQuote));
+            if (!found)
+                this.elements.Add(new EnvVariable(key, value, actualQuote));
         }
 
         /// <summary>
@@ -274,16 +276,19 @@ namespace Neotales.DotEnv
         /// </remarks>
         public bool Remove(string key)
         {
-            for (var i = 0; i < this.elements.Count; i++)
+            var removed = false;
+            for (var i = this.elements.Count - 1; i >= 0; i--)
             {
                 if (this.elements[i] is EnvVariable v && v.Key == key)
                 {
                     this.elements.RemoveAt(i);
-                    return true;
+                    if (i < this.elements.Count && this.elements[i] is EnvComment { IsInline: true })
+                        this.elements.RemoveAt(i);
+                    removed = true;
                 }
             }
 
-            return false;
+            return removed;
         }
 
         /// <summary>
@@ -446,7 +451,7 @@ namespace Neotales.DotEnv
                 {
                     case EnvVariable v:
                         var expandedValue = v.Value is not null ? expander(v.Value) : string.Empty;
-                        clone.elements.Add(new EnvVariable(v.Key, expandedValue, v.Quote));
+                        clone.elements.Add(new EnvVariable(v.Key, expandedValue, v.Quote) { IsExported = v.IsExported });
                         break;
                     case EnvComment c:
                         clone.elements.Add(new EnvComment(c.Text, c.IsInline));
@@ -593,12 +598,18 @@ namespace Neotales.DotEnv
 
                         break;
                     case EnvVariable v:
+                        if (v.IsExported)
+                            sb.Append("export ");
                         sb.Append(v.Key);
                         sb.Append('=');
 
-                        if (v.Quote != QuoteStyle.None)
+                        var style = v.Quote;
+                        if ((style == QuoteStyle.None && DetermineQuoteStyle(v.Value) != QuoteStyle.None) ||
+                            (style == QuoteStyle.Single && (v.Value.Contains('\'') || v.Value.Contains('\r') || v.Value.Contains('\0'))))
+                            style = QuoteStyle.Double;
+                        if (style != QuoteStyle.None)
                         {
-                            var quoteChar = v.Quote switch
+                            var quoteChar = style switch
                             {
                                 QuoteStyle.Single => '\'',
                                 QuoteStyle.Double => '"',
@@ -606,7 +617,10 @@ namespace Neotales.DotEnv
                                 _ => '"',
                             };
                             sb.Append(quoteChar);
-                            sb.Append(v.Value);
+                            if (style == QuoteStyle.Single)
+                                sb.Append(v.Value);
+                            else
+                                AppendEscapedValue(sb, v.Value, quoteChar);
                             sb.Append(quoteChar);
                         }
                         else
@@ -675,9 +689,10 @@ namespace Neotales.DotEnv
         /// <param name="key">The variable name.</param>
         /// <param name="value">The variable value.</param>
         /// <param name="quote">The quoting the value was written with.</param>
-        internal void AddVariable(string key, string value, QuoteStyle quote = QuoteStyle.None)
+        /// <param name="exported">Whether the assignment has an export prefix.</param>
+        internal void AddVariable(string key, string value, QuoteStyle quote = QuoteStyle.None, bool exported = false)
         {
-            this.elements.Add(new EnvVariable(key, value, quote));
+            this.elements.Add(new EnvVariable(key, value, quote) { IsExported = exported });
         }
 
         /// <summary>
@@ -697,9 +712,14 @@ namespace Neotales.DotEnv
                 return QuoteStyle.None;
             }
 
+            if (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]) || value[0] == '`')
+                return QuoteStyle.Double;
+
             // Check if value contains special characters that require quoting
             foreach (var c in value)
             {
+                if (char.IsControl(c))
+                    return QuoteStyle.Double;
                 switch (c)
                 {
                     case '"':
@@ -725,6 +745,25 @@ namespace Neotales.DotEnv
             }
 
             return QuoteStyle.None;
+        }
+
+        private static void AppendEscapedValue(StringBuilder builder, string value, char delimiter)
+        {
+            foreach (var c in value)
+            {
+                if (c == delimiter || c == '\\')
+                    builder.Append('\\').Append(c);
+                else if (c == '\n')
+                    builder.Append("\\n");
+                else if (c == '\r')
+                    builder.Append("\\r");
+                else if (c == '\t')
+                    builder.Append("\\t");
+                else if (char.IsControl(c))
+                    builder.Append("\\u").Append(((int)c).ToString("x4", System.Globalization.CultureInfo.InvariantCulture));
+                else
+                    builder.Append(c);
+            }
         }
     }
 }

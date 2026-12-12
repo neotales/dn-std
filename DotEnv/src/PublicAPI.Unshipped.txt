@@ -52,6 +52,8 @@ Neotales.DotEnv.EnvNewline.EnvNewline() -> void
 Neotales.DotEnv.EnvVariable
 Neotales.DotEnv.EnvVariable.EnvVariable(string! key, string! value, Neotales.DotEnv.QuoteStyle quote = Neotales.DotEnv.QuoteStyle.None) -> void
 Neotales.DotEnv.EnvVariable.IsQuoted.get -> bool
+Neotales.DotEnv.EnvVariable.IsExported.get -> bool
+Neotales.DotEnv.EnvVariable.IsExported.set -> void
 Neotales.DotEnv.EnvVariable.Key.get -> string!
 Neotales.DotEnv.EnvVariable.Key.set -> void
 Neotales.DotEnv.EnvVariable.Quote.get -> Neotales.DotEnv.QuoteStyle

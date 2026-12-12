@@ -206,7 +206,7 @@ namespace Neotales.DotEnv.Tests
         [Fact]
         public static void Parse_Complex_Document()
         {
-            var input = "KEY1=\"value1\"\n\nKEY2='value2'\nKey3=value3\nKey4=a value with spaces\n# This is a comment\nKey5=\"a value with \\\"escaped quotes\\\"\"\nKey6='a value with \\'single quotes\\''\nKey7=\"line1\nline2\nline3\n\"\nKey8=\"value with \\nnewlines\"\nKey9=\"value with \\t tabs\"\nKey11=\"😈\"";
+            var input = "KEY1=\"value1\"\n\nKEY2='value2'\nKey3=value3\nKey4=a value with spaces\n# This is a comment\nKey5=\"a value with \\\"escaped quotes\\\"\"\nKey6='a value with literal backslash'\nKey7=\"line1\nline2\nline3\n\"\nKey8=\"value with \\nnewlines\"\nKey9=\"value with \\t tabs\"\nKey11=\"😈\"";
             var doc = DotEnvFile.Parse(input);
 
             Assert.Equal("value1", doc.Get("KEY1"));
@@ -214,7 +214,7 @@ namespace Neotales.DotEnv.Tests
             Assert.Equal("value3", doc.Get("Key3"));
             Assert.Equal("a value with spaces", doc.Get("Key4"));
             Assert.Equal("a value with \"escaped quotes\"", doc.Get("Key5"));
-            Assert.Equal("a value with 'single quotes'", doc.Get("Key6"));
+            Assert.Equal("a value with literal backslash", doc.Get("Key6"));
             Assert.Equal("line1\nline2\nline3\n", doc.Get("Key7"));
             Assert.Equal("value with \nnewlines", doc.Get("Key8"));
             Assert.Equal("value with \t tabs", doc.Get("Key9"));

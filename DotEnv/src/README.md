@@ -31,3 +31,21 @@ Stream parsing reads the entire stream into memory before parsing; it is not a b
 ## Dependencies and license
 
 Targets `net11.0`; no project or third-party runtime dependency is declared. See the repository's [MIT license](../../LICENSE.md).
+
+## Syntax and compatibility
+
+Repeated keys remain in document order; lookup uses the last value, and `Set`
+updates every occurrence. `export` and inline comments are retained when
+rendering. Any `#` in an unquoted value starts a comment, unlike Bash.
+Quoted values are escaped as needed on rendering; an incompatible requested
+quote style may be rendered with double quotes to preserve the value.
+Unknown double-quoted and backtick escapes, including `\f` and `\/`, retain
+their backslash, matching rs-dotenv.
+
+Invalid input such as an unterminated quote or a bare key throws
+`DotEnvParseException` (or is returned by the existing file `TryParse` APIs),
+whereas rs-dotenv retains invalid nodes. C# key names remain restricted to
+letters, digits, and underscores, including a permitted leading digit; hyphens
+and spaces are not accepted. The C# span, stream, and file APIs remain available.
+The caller-provided value transform is not a POSIX evaluator and has no automatic
+knowledge of quoting or earlier assignments.

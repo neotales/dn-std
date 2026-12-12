@@ -6,12 +6,13 @@ namespace Neotales.DotEnv.Tests
     public static class DotEnvAdditionalCoverageTests
     {
         [Fact]
-        public static void Parse_Handles_CrLf_And_Trailing_Key_Without_Value()
+        public static void Parse_Handles_CrLf_And_Rejects_Trailing_Key()
         {
-            var doc = DotEnvFile.Parse("KEY=value\r\nEMPTY");
+            var doc = DotEnvFile.Parse("KEY=value\r\nEMPTY=");
 
             Assert.Equal("value", doc.Get("KEY"));
             Assert.Equal(string.Empty, doc.Get("EMPTY"));
+            Assert.Throws<DotEnvParseException>(() => DotEnvFile.Parse("KEY=value\r\nEMPTY"));
         }
 
         [Fact]

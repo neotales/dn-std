@@ -87,7 +87,7 @@ namespace Neotales.DotEnv
             }
 
             var content = File.ReadAllText(path);
-            return Parse(content);
+            return ParseDecoded(content);
         }
 
         /// <summary>
@@ -120,7 +120,7 @@ namespace Neotales.DotEnv
                 }
 
                 var content = File.ReadAllText(path);
-                return new DotEnvResult(Parse(content), null);
+                return new DotEnvResult(ParseDecoded(content), null);
             }
             catch (Exception ex)
             {
@@ -182,7 +182,7 @@ namespace Neotales.DotEnv
                 }
 
                 var content = File.ReadAllText(cleanPath);
-                var doc = Parse(content);
+                var doc = ParseDecoded(content);
                 result.Merge(doc);
             }
 
@@ -244,7 +244,7 @@ namespace Neotales.DotEnv
                     }
 
                     var content = File.ReadAllText(cleanPath);
-                    var doc = Parse(content);
+                    var doc = ParseDecoded(content);
                     result.Merge(doc);
                 }
 
@@ -279,7 +279,7 @@ namespace Neotales.DotEnv
             }
 
             var content = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
-            return Parse(content);
+            return ParseDecoded(content);
         }
 
         /// <summary>
@@ -309,7 +309,7 @@ namespace Neotales.DotEnv
                 }
 
                 var content = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
-                return new DotEnvResult(Parse(content), null);
+                return new DotEnvResult(ParseDecoded(content), null);
             }
             catch (Exception ex)
             {
@@ -349,7 +349,7 @@ namespace Neotales.DotEnv
                 }
 
                 var content = await File.ReadAllTextAsync(cleanPath, cancellationToken).ConfigureAwait(false);
-                var doc = Parse(content);
+                var doc = ParseDecoded(content);
                 result.Merge(doc);
             }
 
@@ -390,7 +390,7 @@ namespace Neotales.DotEnv
                     }
 
                     var content = await File.ReadAllTextAsync(cleanPath, cancellationToken).ConfigureAwait(false);
-                    var doc = Parse(content);
+                    var doc = ParseDecoded(content);
                     result.Merge(doc);
                 }
 
@@ -420,7 +420,7 @@ namespace Neotales.DotEnv
         {
             using var reader = new StreamReader(stream, leaveOpen: true);
             var content = reader.ReadToEnd();
-            return Parse(content);
+            return ParseDecoded(content);
         }
 
         /// <summary>
@@ -469,7 +469,7 @@ namespace Neotales.DotEnv
         {
             using var reader = new StreamReader(stream, leaveOpen: true);
             var content = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-            return Parse(content);
+            return ParseDecoded(content);
         }
 
         /// <summary>
@@ -489,10 +489,12 @@ namespace Neotales.DotEnv
             return (false, path);
         }
 
+        // File and stream readers consume the encoding preamble themselves.
+        private static EnvDoc ParseDecoded(string input)
+            => BuildDocument(Lexer.Lex(input.AsSpan(), stripBom: false));
+
         /// <summary>
-        /// Turns the lexer's units into a document. A name with no value becomes
-        /// an empty value rather than an error, because a trailing
-        /// <c>KEY</c> is a key that has not been filled in yet.
+        /// Turns the lexer's units into a document.
         /// </summary>
         /// <param name="tokens">The units, as the lexer produced them.</param>
         /// <returns>The document those units describe.</returns>
@@ -501,6 +503,7 @@ namespace Neotales.DotEnv
         {
             var doc = new EnvDoc();
             string? key = null;
+            var exported = false;
 
             for (var i = 0; i < tokens.Count; i++)
             {
@@ -515,7 +518,7 @@ namespace Neotales.DotEnv
 
                     case TokenKind.Comment:
                         key = null;
-                        doc.AddComment(token.RawValue);
+                        doc.AddComment(token.RawValue, token.IsInline);
                         break;
 
                     case TokenKind.Name:
@@ -526,6 +529,7 @@ namespace Neotales.DotEnv
                         }
 
                         key = token.RawValue;
+                        exported = token.IsExported;
                         break;
 
                     case TokenKind.Value:
@@ -545,7 +549,7 @@ namespace Neotales.DotEnv
                             _ => QuoteStyle.None,
                         };
 
-                        doc.AddVariable(key, token.RawValue, quote);
+                        doc.AddVariable(key, token.RawValue, quote, exported);
                         key = null;
                         break;
                 }

@@ -67,5 +67,11 @@ namespace Neotales.DotEnv
         /// Gets a value indicating whether the value is quoted.
         /// </summary>
         public bool IsQuoted => this.quote != QuoteStyle.None;
+
+        /// <summary>Gets or sets a value indicating whether the assignment has an export prefix.</summary>
+        public bool IsExported
+        {
+            get; set;
+        }
     }
 }

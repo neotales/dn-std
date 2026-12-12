@@ -45,6 +45,18 @@ namespace Neotales.DotEnv
         /// </summary>
         public string RawValue { get; init; } = string.Empty;
 
+        /// <summary>Gets a value indicating whether a name has an export prefix.</summary>
+        public bool IsExported
+        {
+            get; init;
+        }
+
+        /// <summary>Gets a value indicating whether a comment follows an assignment.</summary>
+        public bool IsInline
+        {
+            get; init;
+        }
+
         /// <summary>
         /// Gets the quoting the unit was written with, so a round trip can write
         /// it back the way it was.
