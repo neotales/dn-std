@@ -1,7 +1,10 @@
 name: Dependency review
 
 on:
-  pull_request:
+  # pull_request_target gives the pinned action base-repo context for the dependency-diff API;
+  # PR code is never checked out or run.
+  pull_request_target:
+    types: [opened, synchronize]
 
 permissions:
   contents: read
@@ -12,11 +15,6 @@ jobs:
     name: Review dependencies
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - name: Review dependency changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
