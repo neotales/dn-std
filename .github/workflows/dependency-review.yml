@@ -3,8 +3,8 @@ name: Dependency review
 on:
   # pull_request_target gives the pinned action base-repo context for the dependency-diff API;
   # PR code is never checked out or run.
+  # The types filter was removed to match the documented sample after startup_failure on PR #1.
   pull_request_target:
-    types: [opened, synchronize]
 
 permissions:
   contents: read
